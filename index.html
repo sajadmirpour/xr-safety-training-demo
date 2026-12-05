@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 on Site | XR Safety Training Demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="presenter">
+
+<main id="app">
+
+  <!-- ============ INTRO ============ -->
+  <section id="intro" class="screen active">
+    <div class="hero">
+      <p class="eyebrow">XR Safety Training &middot; Interactive Demo</p>
+      <h1 class="neon big">Day 1<br>on Site</h1>
+      <p class="sub neon">Preparing workers for real-world hazards</p>
+
+      <div class="card persona">
+        <h2 class="neon">Your scenario</h2>
+        <p>You are <strong>Alex</strong>, an apprentice starting your first day at a busy construction site.
+        Before work begins, your supervisor sends you on a safety walk-through.</p>
+        <ul>
+          <li>Spot the hazards hiding in the scene</li>
+          <li>Get instant feedback on every one</li>
+          <li>Make a split-second call when something goes wrong</li>
+        </ul>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="btn-start">Start the simulation &rarr;</button>
+        <button class="btn ghost" id="btn-trad">Show me traditional training first</button>
+      </div>
+      <p class="foot">INFT-3103 &middot; Group 1 &middot; 2D prototype of the XR training concept</p>
+    </div>
+  </section>
+
+  <!-- ============ TRADITIONAL BRIEFING ============ -->
+  <section id="trad" class="screen">
+    <div class="tradwrap">
+      <p class="tradtag">&#9654; How safety training is usually done</p>
+      <div class="tradslide" id="trad-slide"></div>
+      <div class="btnrow">
+        <button class="btn ghost" id="trad-next">Next slide</button>
+        <button class="btn primary" id="trad-skip">Skip to the simulation &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SIMULATION ============ -->
+  <section id="sim" class="screen">
+    <header class="simbar">
+      <div class="brand neon">XR Safety Training</div>
+      <div class="barstats">
+        <span class="chip">Time <b id="timer">0:00</b></span>
+        <span class="chip">Score <b id="score">0</b></span>
+        <label class="chip toggle"><input type="checkbox" id="presenter" checked> Presenter view</label>
+        <button class="chip btn-mini" id="btn-restart" title="Restart">&#8635; Restart</button>
+      </div>
+    </header>
+
+    <div class="simgrid">
+      <div class="scenewrap">
+        <svg id="scene" viewBox="0 0 960 540" role="img" aria-label="Construction site illustration. Click on anything that looks dangerous.">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#eaf8ff"/>
+            </linearGradient>
+            <linearGradient id="dirt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#b79b77"/><stop offset="1" stop-color="#8b7254"/>
+            </linearGradient>
+            <pattern id="truss" width="28" height="16" patternUnits="userSpaceOnUse">
+              <path d="M0,0 L14,16 L28,0" stroke="#f2a900" stroke-width="2" fill="none"/>
+            </pattern>
+          </defs>
+
+          <!-- ===== ART LAYER ===== -->
+          <g id="art">
+            <rect width="960" height="540" fill="url(#sky)"/>
+
+            <!-- clouds -->
+            <g fill="#fff" opacity=".9">
+              <ellipse cx="150" cy="58" rx="60" ry="17"/><ellipse cx="198" cy="48" rx="38" ry="15"/>
+              <ellipse cx="640" cy="52" rx="68" ry="15"/><ellipse cx="700" cy="44" rx="38" ry="13"/>
+            </g>
+
+            <!-- distant skyline -->
+            <g fill="#a7b2e6" opacity=".75">
+              <rect x="0" y="300" width="64" height="130"/><rect x="72" y="262" width="48" height="168"/>
+              <rect x="128" y="318" width="86" height="112"/><rect x="222" y="284" width="56" height="146"/>
+              <rect x="286" y="330" width="90" height="100"/><rect x="384" y="296" width="60" height="134"/>
+            </g>
+
+            <!-- ground -->
+            <rect x="0" y="430" width="960" height="110" fill="url(#dirt)"/>
+            <polygon points="0,468 740,468 740,506 0,506" fill="#cdb58f" opacity=".75"/>
+
+            <!-- building frame -->
+            <rect x="490" y="238" width="306" height="82" fill="#5d6080" opacity=".35"/>
+            <rect x="490" y="334" width="306" height="82" fill="#5d6080" opacity=".35"/>
+            <g fill="#b9b9c1">
+              <rect x="476" y="224" width="14" height="192"/>
+              <rect x="636" y="224" width="14" height="192"/>
+              <rect x="796" y="224" width="14" height="192"/>
+            </g>
+            <g fill="#a2a2aa">
+              <rect x="470" y="416" width="344" height="14"/>
+              <rect x="470" y="320" width="344" height="14"/>
+              <rect x="470" y="224" width="344" height="14"/>
+            </g>
+            <!-- rebar on top of the columns -->
+            <g stroke="#9a5b2e" stroke-width="3" stroke-linecap="round">
+              <path d="M480,224 v-34 M485,224 v-30"/><path d="M640,224 v-34 M645,224 v-30"/><path d="M800,224 v-34 M805,224 v-30"/>
+            </g>
+
+            <!-- guardrail on the right half of the top floor only -->
+            <g stroke="#ffb300" stroke-width="4" stroke-linecap="round" fill="none">
+              <path d="M652,224 v-40 M702,224 v-40 M752,224 v-40 M802,224 v-40"/>
+              <path d="M652,190 H802 M652,207 H802"/>
+              <!-- broken rail dangling at the open edge -->
+              <path d="M652,190 L610,222"/>
+            </g>
+
+            <!-- ladder (not tied off, short of the landing) + loose bricks -->
+            <g stroke-linecap="round">
+              <path d="M424,430 L470,324 M440,430 L484,324" stroke="#e0a030" stroke-width="4" fill="none"/>
+              <g stroke="#c88a20" stroke-width="3">
+                <path d="M431,414 H447"/><path d="M438,398 H453"/><path d="M445,382 H460"/>
+                <path d="M452,366 H466"/><path d="M458,350 H473"/><path d="M465,334 H480"/>
+              </g>
+            </g>
+            <g fill="#b5543a">
+              <rect x="404" y="422" width="18" height="8" rx="1"/><rect x="420" y="425" width="16" height="6" rx="1" transform="rotate(8 428 428)"/>
+            </g>
+
+            <!-- crane -->
+            <g>
+              <path d="M884,430 L900,400 L884,370 L900,340 L884,310 L900,280 L884,250 L900,220 L884,190 L900,160 L884,130 L900,100"
+                    stroke="#f2a900" stroke-width="2.5" fill="none"/>
+              <path d="M884,100 V430 M900,100 V430" stroke="#f2a900" stroke-width="4"/>
+              <rect x="110" y="94" width="770" height="16" fill="url(#truss)"/>
+              <rect x="110" y="92" width="770" height="4" fill="#f2a900"/>
+              <rect x="110" y="108" width="770" height="4" fill="#f2a900"/>
+              <rect x="872" y="86" width="42" height="24" rx="3" fill="#ffcc33"/>
+              <rect x="878" y="91" width="14" height="12" fill="#9fdcff"/>
+              <rect x="914" y="98" width="34" height="26" fill="#777"/>
+              <rect x="318" y="110" width="24" height="9" fill="#444"/>
+            </g>
+
+            <!-- suspended load -->
+            <g id="load-group" style="transform-origin: 330px 118px">
+              <line x1="330" y1="119" x2="330" y2="204" stroke="#333" stroke-width="2"/>
+              <path d="M330,204 L296,232 M330,204 L364,232" stroke="#333" stroke-width="2" fill="none"/>
+              <g fill="#9aa1ad" stroke="#6d7480" stroke-width="1.5">
+                <rect x="290" y="231" width="80" height="9" rx="4.5"/>
+                <rect x="290" y="241" width="80" height="9" rx="4.5"/>
+                <rect x="290" y="251" width="80" height="9" rx="4.5"/>
+              </g>
+            </g>
+
+            <!-- worker under the load (hard hat on, but standing in the drop zone) -->
+            <g>
+              <rect x="321" y="402" width="8" height="28" fill="#2f3b6b"/><rect x="333" y="402" width="8" height="28" fill="#2f3b6b"/>
+              <rect x="319" y="427" width="11" height="5" rx="2" fill="#222"/><rect x="332" y="427" width="11" height="5" rx="2" fill="#222"/>
+              <rect x="318" y="364" width="26" height="42" rx="5" fill="#ff7a1a"/>
+              <rect x="318" y="378" width="26" height="4" fill="#fff6b0"/><rect x="318" y="390" width="26" height="4" fill="#fff6b0"/>
+              <circle cx="331" cy="353" r="10" fill="#f1c27d"/>
+              <path d="M320,352 a11,10 0 0 1 22,0 z" fill="#ffd400"/><rect x="318" y="351" width="26" height="3" rx="1.5" fill="#e0b800"/>
+              <path d="M344,372 L352,358" stroke="#ff7a1a" stroke-width="7" stroke-linecap="round"/>
+              <rect x="349" y="348" width="7" height="12" rx="1.5" fill="#222"/>
+            </g>
+
+            <!-- worker WITHOUT a hard hat -->
+            <g>
+              <rect x="160" y="404" width="8" height="28" fill="#2f3b6b"/><rect x="172" y="404" width="8" height="28" fill="#2f3b6b"/>
+              <rect x="158" y="428" width="11" height="5" rx="2" fill="#222"/><rect x="171" y="428" width="11" height="5" rx="2" fill="#222"/>
+              <rect x="157" y="366" width="26" height="42" rx="5" fill="#ff7a1a"/>
+              <rect x="157" y="380" width="26" height="4" fill="#fff6b0"/><rect x="157" y="392" width="26" height="4" fill="#fff6b0"/>
+              <circle cx="170" cy="355" r="10" fill="#f1c27d"/>
+              <path d="M160,354 a10,10 0 0 1 20,0 q-10,-6 -20,0z" fill="#5a3a22"/>
+              <circle cx="166" cy="357" r="1.3" fill="#222"/><circle cx="174" cy="357" r="1.3" fill="#222"/>
+              <path d="M183,374 L203,386" stroke="#ff7a1a" stroke-width="7" stroke-linecap="round"/>
+              <path d="M203,386 L211,368" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/>
+              <rect x="205" y="361" width="13" height="6" rx="1" fill="#555"/>
+            </g>
+
+            <!-- workbench -->
+            <rect x="222" y="410" width="58" height="6" fill="#b98b52"/>
+            <rect x="228" y="416" width="5" height="16" fill="#8a6a3c"/><rect x="270" y="416" width="5" height="16" fill="#8a6a3c"/>
+            <rect x="228" y="404" width="46" height="6" fill="#d4a96a"/>
+
+            <!-- sign + generator -->
+            <rect x="70" y="368" width="4" height="24" fill="#666"/>
+            <rect x="34" y="324" width="76" height="46" rx="4" fill="#fff" stroke="#d62828" stroke-width="3"/>
+            <text x="72" y="343" text-anchor="middle" font-size="11" font-weight="800" fill="#d62828" font-family="Arial, sans-serif">HARD HATS</text>
+            <text x="72" y="358" text-anchor="middle" font-size="11" font-weight="800" fill="#d62828" font-family="Arial, sans-serif">REQUIRED</text>
+            <rect x="94" y="380" width="5" height="12" fill="#444"/>
+            <rect x="30" y="392" width="76" height="40" rx="5" fill="#d6402c"/>
+            <rect x="36" y="400" width="30" height="24" fill="#a82f20"/>
+            <path d="M40,404 H62 M40,410 H62 M40,416 H62" stroke="#d6402c" stroke-width="2"/>
+            <text x="86" y="416" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="Arial, sans-serif">GEN</text>
+
+            <!-- damaged cable running into a puddle -->
+            <ellipse cx="340" cy="484" rx="62" ry="11" fill="#6aa7d8" opacity=".85"/>
+            <ellipse cx="322" cy="481" rx="22" ry="3" fill="#fff" opacity=".4"/>
+            <path d="M106,420 C150,452 205,436 252,468 S322,484 366,478" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M366,478 l12,-6 M366,478 l13,2 M366,478 l9,8" stroke="#e08a2e" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M380,468 l-5,8 l7,-2 l-5,9" stroke="#ffe94d" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- debris and hose across the walkway -->
+            <rect x="534" y="492" width="130" height="9" fill="#c89b5a" transform="rotate(-9 600 496)"/>
+            <rect x="556" y="480" width="112" height="9" fill="#b6874a" transform="rotate(11 612 484)"/>
+            <ellipse cx="640" cy="496" rx="26" ry="9" fill="none" stroke="#2a9d57" stroke-width="6"/>
+            <path d="M614,496 C590,480 560,486 530,478" stroke="#2a9d57" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <g fill="#b5543a"><rect x="676" y="494" width="22" height="10" rx="1"/><rect x="690" y="486" width="20" height="9" rx="1" transform="rotate(12 700 490)"/></g>
+
+            <!-- open trench, no barricade -->
+            <ellipse cx="760" cy="476" rx="26" ry="7" fill="#7a5f42"/><ellipse cx="948" cy="478" rx="22" ry="7" fill="#7a5f42"/>
+            <polygon points="768,478 934,478 952,522 748,522" fill="#3b2f24"/>
+            <polygon points="768,478 934,478 928,490 774,490" fill="#2a2018"/>
+            <rect x="800" y="504" width="110" height="8" rx="4" fill="#7b8794"/>
+          </g>
+
+          <!-- ===== FOUND-MARKER LAYER ===== -->
+          <g id="markers" pointer-events="none"></g>
+          <g id="ripples" pointer-events="none"></g>
+
+          <!-- ===== HIT LAYER (invisible) ===== -->
+          <g id="hits">
+            <g class="hz" data-id="hat">   <rect x="132" y="325" width="76"  height="112" pointer-events="all" fill="none"/></g>
+            <g class="hz" data-id="rail">  <rect x="468" y="172" width="178" height="66"  pointer-events="all" fill="none"/></g>
+            <g class="hz" data-id="ladder"><rect x="398" y="318" width="100" height="118" pointer-events="all" fill="none"/></g>
+            <g class="hz" data-id="cable"> <rect x="238" y="452" width="168" height="56"  pointer-events="all" fill="none"/></g>
+            <g class="hz" data-id="trip">  <rect x="512" y="466" width="200" height="54"  pointer-events="all" fill="none"/></g>
+            <g class="hz" data-id="trench"><rect x="744" y="462" width="206" height="68"  pointer-events="all" fill="none"/></g>
+            <g class="hz" data-id="load">  <rect x="268" y="196" width="124" height="242" pointer-events="all" fill="none"/></g>
+          </g>
+        </svg>
+        <p class="scenehint" id="scenehint">Call out anything that looks dangerous, then click it.</p>
+      </div>
+
+      <aside class="panel card">
+        <div class="counter">
+          <span class="num" id="found-count">0</span><span class="of">/ <span id="found-total">7</span></span>
+          <span class="lbl">hazards found</span>
+        </div>
+
+        <div class="feedback" id="feedback">
+          <h3 class="neon">Start scanning</h3>
+          <p>Click anything in the scene that could hurt someone. You will see why it matters and how to fix it.</p>
+        </div>
+
+        <ul class="checklist" id="checklist"></ul>
+
+        <div class="actions">
+          <button class="btn ghost" id="btn-hint">&#128161; Hint <small>(&minus;25)</small></button>
+          <button class="btn ghost" id="btn-continue">I'm done looking &rarr;</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- decision overlay -->
+    <div class="overlay" id="decision" aria-hidden="true">
+      <div class="card decisioncard">
+        <p class="danger">&#9888; Something just went wrong</p>
+        <h2 class="neon">Decision time</h2>
+        <p class="scenario">While you finish your walk-through, the crane operator starts to swing the pipe bundle across the site.
+        Your coworker <strong>Sam</strong> is still standing underneath it, looking at his phone.
+        You have about three seconds. <strong>What do you do?</strong></p>
+        <div class="choices" id="choices"></div>
+        <div class="outcome" id="outcome"></div>
+        <button class="btn primary" id="btn-results" hidden>See my results &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="screen">
+    <div class="resultswrap">
+      <p class="eyebrow">End of shift</p>
+      <h1 class="neon big" id="rating">Safety Ready</h1>
+      <div class="scorebig"><span id="final-score">0</span><small>/ 1000</small></div>
+
+      <div class="breakdown">
+        <div class="card stat"><b id="r-found">0/7</b><span>Hazards found</span></div>
+        <div class="card stat"><b id="r-decision">-</b><span>Crane decision</span></div>
+        <div class="card stat"><b id="r-hints">0</b><span>Hints used</span></div>
+        <div class="card stat"><b id="r-time">0:00</b><span>Time on site</span></div>
+      </div>
+
+      <div class="card missed" id="missed" hidden>
+        <h3 class="neon">Still out there</h3>
+        <ul id="missed-list"></ul>
+      </div>
+
+      <div class="why">
+        <h2 class="neon">Why this beats a slide deck</h2>
+        <div class="whygrid">
+          <div class="card"><h3>Hands-on practice</h3><p>You did not read about hazards, you hunted for them and made a call under pressure.</p></div>
+          <div class="card"><h3>A safer place to fail</h3><p>Mistakes here cost points. On a real site, the same mistake could cost a life.</p></div>
+          <div class="card"><h3>Instant feedback</h3><p>Every click came with the why and the fix, and your score shows where to focus next.</p></div>
+        </div>
+        <p class="stat-line">Every year there are an estimated <b>3 million</b> work-related deaths and <b>400 million</b> non-fatal work injuries.</p>
+        <p class="stat-line small">This web demo is step 2 of our implementation plan, <em>Build Scenarios</em>. A full rollout would add XR headsets, short sessions with comfort checks, and a phased pilot.</p>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="btn-again">Play again</button>
+        <button class="btn ghost" id="btn-home">Back to start</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
