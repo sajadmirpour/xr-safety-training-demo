@@ -175,11 +175,65 @@ body.presenter .simgrid { grid-template-columns: minmax(0, 1fr) 400px; }
 .stat-line b { color: var(--lime); }
 .stat-line.small { font-size: .85em; opacity: .9; }
 
+/* ladder wobble during decision 2 */
+#ladder-group.wobble { animation: wobble .5s ease-in-out infinite; }
+@keyframes wobble { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+/* sound toggle */
+.mute { position: fixed; right: 14px; bottom: 14px; z-index: 20; border: 0; cursor: pointer; border-radius: 999px; padding: .5em 1em; font-weight: 700; font-size: .8rem; color: #fff; background: rgba(20,10,70,.6); backdrop-filter: blur(4px); }
+.mute:hover { background: rgba(20,10,70,.8); }
+
+/* knowledge check */
+.quizwrap { max-width: 820px; margin: 0 auto; text-align: center; padding: 1rem 0 2rem; }
+.quizwrap h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); }
+.quizsub { margin: .6rem 0 1.4rem; opacity: .95; }
+.qcard { text-align: left; margin-bottom: 1rem; }
+.qcard h3 { font-size: 1.05em; line-height: 1.35; margin-bottom: .8rem; display: flex; gap: .7rem; align-items: flex-start; }
+.qn { background: var(--lime); color: var(--ink); border-radius: 50%; min-width: 1.8em; height: 1.8em; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: .9em; }
+.qopts { display: grid; gap: .5rem; }
+.qopt { text-align: left; padding: .7em 1em; border-radius: 14px; border: 2px solid rgba(255,255,255,.5); background: rgba(255,255,255,.12); color: #fff; font-size: .9em; font-weight: 700; cursor: pointer; font-family: inherit; }
+.qopt:hover:not(:disabled) { background: rgba(255,255,255,.26); }
+.qopt.sel { border-color: var(--yellow); background: rgba(255,233,77,.24); }
+.qopt.right { border-color: var(--lime); background: rgba(182,255,59,.32); }
+.qopt.wrong { border-color: #ff8a96; background: rgba(255,59,78,.32); }
+.qopt:disabled { cursor: default; }
+.qwhy { margin-top: .7rem; font-size: .85em; line-height: 1.4; font-style: italic; opacity: .95; }
+.quizscore { font-size: 1.8em; margin: .4rem 0; }
+
+/* before / after card */
+.quizcompare { margin-top: 1rem; }
+.qc-row { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin: .5rem 0; }
+.qc-row div { display: flex; flex-direction: column; }
+.qc-row span { font-size: .75em; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+.qc-row b { font-size: 2.4em; color: var(--lime); line-height: 1.1; }
+.qc-arrow { font-size: 2em; font-weight: 900; }
+.quizcompare p { font-size: .9em; opacity: .95; }
+
+/* from demo to VR */
+.vrwrap { max-width: 1050px; margin: 0 auto; text-align: center; padding: 1rem 0 2rem; }
+.big.small { font-size: clamp(2.2rem, 6vw, 4rem); }
+.vrtable { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1.6rem; text-align: left; }
+.vrhead { padding: .8em 1em; border-radius: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; font-size: .85em; }
+.vrhead.today { background: rgba(20,10,70,.45); }
+.vrhead.next { background: var(--lime); color: var(--ink); }
+.vrcell { padding: .8em 1em; border-radius: 16px; background: rgba(255,255,255,.14); font-size: .9em; line-height: 1.35; }
+.vrcell:nth-child(even) { background: rgba(182,255,59,.22); }
+.vrh2 { font-size: 1.6em; margin: 2rem 0 1rem; }
+.vrsteps { display: flex; gap: .6rem; align-items: stretch; justify-content: center; flex-wrap: wrap; }
+.vrstep { flex: 1; min-width: 200px; max-width: 300px; text-align: left; }
+.vrstep .n { display: inline-flex; width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--lime); color: var(--ink); align-items: center; justify-content: center; font-weight: 900; margin-bottom: .4rem; }
+.vrstep h3 { color: var(--lime); margin-bottom: .3rem; }
+.vrstep p { font-size: .88em; line-height: 1.4; }
+.vrarrow { align-self: center; font-size: 2em; font-weight: 900; }
+.vrrisks { margin-top: 1.4rem; }
+
 /* narrow screens */
 @media (max-width: 900px) {
   .simgrid, body.presenter .simgrid { grid-template-columns: 1fr; }
   .breakdown { grid-template-columns: repeat(2, 1fr); }
   .whygrid { grid-template-columns: 1fr; }
+  .vrtable { grid-template-columns: 1fr; }
+  .vrarrow { display: none; }
   body.presenter { font-size: 1.05rem; }
 }
 @keyframes glow { 50% { box-shadow: 0 0 0 8px rgba(215,255,59,.35), 0 6px 0 rgba(36,12,110,.45); } }

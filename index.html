@@ -123,7 +123,7 @@
             </g>
 
             <!-- ladder (not tied off, short of the landing) + loose bricks -->
-            <g stroke-linecap="round">
+            <g id="ladder-group" style="transform-origin: 430px 430px" stroke-linecap="round">
               <path d="M424,430 L470,324 M440,430 L484,324" stroke="#e0a030" stroke-width="4" fill="none"/>
               <g stroke="#c88a20" stroke-width="3">
                 <path d="M431,414 H447"/><path d="M438,398 H453"/><path d="M445,382 H460"/>
@@ -263,15 +263,65 @@
     <!-- decision overlay -->
     <div class="overlay" id="decision" aria-hidden="true">
       <div class="card decisioncard">
-        <p class="danger">&#9888; Something just went wrong</p>
-        <h2 class="neon">Decision time</h2>
-        <p class="scenario">While you finish your walk-through, the crane operator starts to swing the pipe bundle across the site.
+        <p class="danger" id="dec-danger">&#9888; Something just went wrong</p>
+        <h2 class="neon" id="dec-title">Decision time</h2>
+        <p class="scenario" id="dec-scenario">While you finish your walk-through, the crane operator starts to swing the pipe bundle across the site.
         Your coworker <strong>Sam</strong> is still standing underneath it, looking at his phone.
         You have about three seconds. <strong>What do you do?</strong></p>
         <div class="choices" id="choices"></div>
         <div class="outcome" id="outcome"></div>
         <button class="btn primary" id="btn-results" hidden>See my results &rarr;</button>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ KNOWLEDGE CHECK (before / after) ============ -->
+  <section id="quiz" class="screen">
+    <div class="quizwrap">
+      <p class="eyebrow" id="quiz-tag">Quick knowledge check</p>
+      <h1 class="neon" id="quiz-title">Before you start</h1>
+      <p class="quizsub" id="quiz-sub"></p>
+      <div id="quiz-qs"></div>
+      <p class="quizscore neon" id="quiz-score" hidden></p>
+      <div class="btnrow">
+        <button class="btn ghost" id="quiz-skip">Skip</button>
+        <button class="btn primary" id="quiz-next" disabled>Start the simulation &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FROM DEMO TO VR ============ -->
+  <section id="vr" class="screen">
+    <div class="vrwrap">
+      <p class="eyebrow">What comes next</p>
+      <h1 class="neon big small">From this demo to VR</h1>
+      <p class="sub">The scenarios, feedback and scoring you just played carry straight over. The experience around them changes.</p>
+
+      <div class="vrtable">
+        <div class="vrhead today">Today: 2D web demo</div>
+        <div class="vrhead next">Next: VR headset</div>
+        <div class="vrcell">Click a hazard with a mouse</div><div class="vrcell">Point at it, or pick up the hard hat and put it on</div>
+        <div class="vrcell">Flat illustrated site</div><div class="vrcell">Walk around a full 3D site and look up at the crane</div>
+        <div class="vrcell">Read three options and pick one</div><div class="vrcell">Physically react as the load swings toward a coworker</div>
+        <div class="vrcell">Score and written feedback</div><div class="vrcell">Also tracks what you looked at, missed and how long you hesitated</div>
+      </div>
+
+      <h2 class="neon vrh2">A realistic path</h2>
+      <div class="vrsteps">
+        <div class="card vrstep"><span class="n">1</span><h3>Web demo</h3><p>Where we are. Proves the scenarios and the learning flow.</p></div>
+        <div class="vrarrow">&rarr;</div>
+        <div class="card vrstep"><span class="n">2</span><h3>WebXR pilot</h3><p>The same scenes in 3D, in a browser, on a phone or a standalone headset.</p></div>
+        <div class="vrarrow">&rarr;</div>
+        <div class="card vrstep"><span class="n">3</span><h3>Full headset app</h3><p>Hand tracking, physics and team training, built after a successful pilot.</p></div>
+      </div>
+
+      <div class="whygrid vrrisks">
+        <div class="card"><h3>Motion sickness</h3><p>Short sessions, seated options and comfort checks, as in our risk plan.</p></div>
+        <div class="card"><h3>High upfront cost</h3><p>Start with a small pilot group before expanding across the organization.</p></div>
+        <div class="card"><h3>Technical hurdles</h3><p>Clear instructions, support and an alternative training method for anyone who cannot use a headset.</p></div>
+      </div>
+
+      <div class="btnrow"><button class="btn primary" id="vr-back">&larr; Back to results</button></div>
     </div>
   </section>
 
@@ -284,9 +334,19 @@
 
       <div class="breakdown">
         <div class="card stat"><b id="r-found">0/7</b><span>Hazards found</span></div>
-        <div class="card stat"><b id="r-decision">-</b><span>Crane decision</span></div>
+        <div class="card stat"><b id="r-decision">-</b><span>Best calls</span></div>
         <div class="card stat"><b id="r-hints">0</b><span>Hints used</span></div>
         <div class="card stat"><b id="r-time">0:00</b><span>Time on site</span></div>
+      </div>
+
+      <div class="card quizcompare" id="quizcompare" hidden>
+        <h3 class="neon">Knowledge check</h3>
+        <div class="qc-row">
+          <div><span>Before</span><b id="qc-pre">-</b></div>
+          <div class="qc-arrow">&rarr;</div>
+          <div><span>After</span><b id="qc-post">-</b></div>
+        </div>
+        <p id="qc-msg"></p>
       </div>
 
       <div class="card missed" id="missed" hidden>
@@ -307,12 +367,15 @@
 
       <div class="btnrow">
         <button class="btn primary" id="btn-again">Play again</button>
+        <button class="btn ghost" id="btn-vr">How this becomes VR &rarr;</button>
         <button class="btn ghost" id="btn-home">Back to start</button>
       </div>
     </div>
   </section>
 
 </main>
+
+<button class="mute" id="btn-mute" aria-pressed="false" title="Toggle sound effects">&#128266; Sound on</button>
 
 <script src="app.js"></script>
 </body>
