@@ -3,17 +3,17 @@
 INFT-3103 Emerging Technologies, Presentation 3 (Demo Showcase), Group 1.
 
 A 2D, browser-based prototype of our XR safety training concept for hazardous workplaces.
-The player is **Alex**, an apprentice on their first day at a construction site.
 
 ## The flow
 
-1. **Start screen**, with an optional "traditional training" briefing for contrast.
-2. **Knowledge check, round one:** 3 quick safety questions (skippable).
-3. **Hazard hunt:** find 7 hidden hazards in an illustrated site. The audience can call them out while the presenter clicks. Every find shows *why it's dangerous* and *how to fix it*.
-4. **Two decision moments:** a crane load swinging over a coworker, then a coworker about to climb an unsafe ladder. Each has a best, a risky and a poor answer.
-5. **Knowledge check, round two:** the same 3 questions again, with the right answers explained.
-6. **Results:** score, rating, and a before/after comparison of the two knowledge checks.
-7. **"From this demo to VR":** how each part of the demo maps to a headset version, plus a realistic path and the risks from our poster.
+The player is **Alex**, a new hire with a staffing agency, on two placements in one day.
+
+1. **Start screen**, with an optional "traditional training" briefing for contrast, and a picker to jump straight to one site.
+2. **Shift 1: Construction site.** Find 7 hidden hazards (the audience can call them out while the presenter clicks). Every find shows *why it's dangerous* and *how to fix it*. Then two decisions: a crane load swinging over a coworker, and a coworker about to climb an unsafe ladder.
+3. **Shift complete** screen with that shift's score.
+4. **Shift 2: Warehouse.** Find 7 more hazards (forklift blind spot, overloaded racking, climbing on boxes, blocked fire exit, oil spill, unsafe lifting, damaged pallet). Then one decision: a forklift reversing toward a coworker wearing earbuds.
+5. **Results:** combined score out of 2000, a card per shift, and any missed hazards with their fixes.
+6. **"From this demo to VR":** how each part of the demo maps to a headset version, plus a realistic path and the risks from our poster.
 
 ## Run it
 
@@ -31,22 +31,22 @@ then open `http://localhost:8123` in a browser.
 
 | File | Purpose |
 |---|---|
-| `index.html` | Page structure and the inline SVG construction-site scene |
+| `index.html` | Page structure and the two inline SVG scenes (construction site, warehouse) |
 | `style.css` | Styling, matched to the poster (purple/green, neon headings) |
-| `app.js` | Game logic: hazards, hints, scoring, decisions, quiz, sound, results |
+| `app.js` | Game logic: both scenarios, hints, scoring, decisions, sound, results |
 
 ## Presenting tips
 
 - **Presenter view** (on by default) enlarges text for a projector. Untick it for solo play.
 - **Hint** shows a yellow dashed outline for 4 seconds and costs 25 points.
 - **Sound** is generated in the browser (no audio files). Use the button at bottom-right to mute it.
-- **Scoring (max 1000):** 100 per hazard, up to 150 per decision (150 best, 50 risky, 0 poor), minus 25 per hint and 5 per wrong click.
-- The before/after quiz is a quick illustration for the demo, **not a study**. Say so when you present it.
+- **Scoring:** each site is worth up to 1000: 100 per hazard plus 300 from its decisions (construction: two decisions of 150/50/0; warehouse: one decision of 300/100/0), minus 25 per hint and 5 per wrong click. Both shifts together: up to 2000.
+- **Short on time?** Use the picker on the start screen to run just one site.
 
 ## Editing the content
 
-Hazards, feedback text, decisions and quiz questions are plain data at the top of `app.js` (`HAZARDS`, `DECISIONS`, `QUIZ`, `TRAD`).
-Each hazard's clickable area is an invisible rectangle in the `#hits` group at the bottom of the SVG in `index.html`.
+Each site's hazards, feedback text and decisions are plain data in the `SCENARIOS` list at the top of `app.js` (the slide-style briefing is `TRAD`).
+Each hazard's clickable area is an invisible rectangle in the `hits` group at the bottom of that site's SVG in `index.html`.
 
 ## Sharing
 

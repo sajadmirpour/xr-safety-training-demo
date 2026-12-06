@@ -7,84 +7,127 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  /* ================= CONTENT ================= */
-  const HAZARDS = [
-    { id: 'hat', short: 'No hard hat', cx: 170, cy: 343,
-      title: 'Worker without a hard hat',
-      why: 'Tools, bolts and debris can fall from above at any time on an active site. A head injury from a falling object can be fatal.',
-      fix: 'Hard hat on every time you pass the gate. Stop the work and fit one before anyone carries on.' },
-    { id: 'rail', short: 'Missing guardrail', cx: 560, cy: 200,
-      title: 'Missing guardrail on an upper floor',
-      why: 'An open edge is a fall waiting to happen. Falls from height are a leading cause of serious construction injuries.',
-      fix: 'Fit top rail, mid rail and toe board before anyone works near the edge, or use fall arrest. Barricade it until then.' },
-    { id: 'ladder', short: 'Unsecured ladder', cx: 450, cy: 372,
-      title: 'Unsecured ladder',
-      why: 'It is not tied off, it sits on loose bricks and it stops short of the landing. It can slip or tip with someone on it.',
-      fix: 'Firm, level footing. Tie it off at the top, extend it about 1 m (3 ft) above the landing, and keep a safe angle.' },
-    { id: 'cable', short: 'Damaged cable in water', cx: 345, cy: 472,
-      title: 'Damaged cable in a puddle',
-      why: 'Exposed wires and water together mean electric shock, burns or fire.',
-      fix: 'Do not touch it. Isolate the power, tag it out and report it. Replace damaged cords and use GFCI protection.' },
-    { id: 'trip', short: 'Debris across walkway', cx: 610, cy: 490,
-      title: 'Debris and hose across the walkway',
-      why: 'Boards, bricks and hoses in a walking route cause trips and falls, often while someone is carrying a load.',
-      fix: 'Keep walkways clear. Stack lumber, coil hoses and clean up as you go.' },
-    { id: 'trench', short: 'Open trench', cx: 850, cy: 497,
-      title: 'Open trench with no barricade',
-      why: 'Anyone can walk or fall into an unprotected excavation, and unsupported walls can collapse.',
-      fix: 'Barricade and sign the edge, shore or slope the walls, keep spoil back from the edge and provide a safe way in and out.' },
-    { id: 'load', short: 'Worker under a load', cx: 330, cy: 244,
-      title: 'Worker under a suspended load',
-      why: 'If a sling slips or the load swings, whoever is underneath takes the full weight. Nobody belongs in the drop zone.',
-      fix: 'Keep the area under loads clear and barricaded, use a signal person, and keep everyone outside the swing path.' }
-  ];
-
-  /* Two decision moments. Best = 150, risky = 50, poor = 0 (hazards 7 x 100 + 2 x 150 = 1000 max). */
-  const DECISIONS = [
-    { id: 'crane', anim: 'load-group', animClass: 'swing', danger: 'Something just went wrong', title: 'Decision time',
-      scenario: 'While you finish your walk-through, the crane operator starts to swing the pipe bundle across the site. Your coworker <strong>Sam</strong> is still standing underneath it, looking at his phone. You have about three seconds. <strong>What do you do?</strong>',
-      prompts: {
-        A: 'Shout "STOP!", signal the crane operator to halt and pull Sam out from under the load.',
-        B: 'Keep inspecting. The operator and rigger should have it under control.',
-        C: 'Run under the load and push Sam out of the way yourself.' },
-      options: {
-        A: { points: 150, tone: 'good', label: 'Excellent call',
-             text: 'You shout "STOP!", give the stop signal to the crane operator and pull Sam out of the drop zone. The load halts and swings clear.',
-             lesson: 'Everyone on site has stop-work authority. Stopping the hazard first and clearing the area is exactly what you want to practise.' },
-        B: { points: 0, tone: 'bad', label: 'Dangerous assumption',
-             text: 'You keep inspecting, assuming the operator and rigger have it covered. The load swings low and clips Sam.',
-             lesson: '"Someone else has it" is how incidents happen. If you see a hazard, you act, because nobody else may have noticed.' },
-        C: { points: 50, tone: 'ok', label: 'Brave, but risky',
-             text: 'You sprint under the load and shove Sam clear. He is safe, but you were in the drop zone too, and the load was still moving.',
-             lesson: 'The instinct is good, but a second person under the load doubles the risk. Stop the crane first, then clear people.' } } },
-    { id: 'ladder', anim: 'ladder-group', animClass: 'wobble', danger: 'Another situation', title: 'Decision time',
-      scenario: 'Your coworker <strong>Jordan</strong> picks up a heavy box of tiles and heads for the ladder you flagged, aiming for the top floor where the guardrail is missing. Jordan is one rung from starting to climb. <strong>What do you do?</strong>',
-      prompts: {
-        A: 'Stop Jordan, tell the supervisor, and barricade the ladder until it is secured and the edge is guarded.',
-        B: 'Hold the bottom of the ladder while Jordan climbs.',
-        C: 'Say nothing. Jordan has done this plenty of times.' },
-      options: {
-        A: { points: 150, tone: 'good', label: 'Excellent call',
-             text: 'Jordan holds off, the supervisor tags the ladder out and a crew fits the guardrail. Nobody climbs until the fix is in.',
-             lesson: 'Flagging a hazard only helps if the work stops until it is fixed. Report, stop and secure beats a workaround.' },
-        B: { points: 50, tone: 'ok', label: 'Helpful, but not enough',
-             text: 'You steady the base and Jordan makes it up. But the ladder is still not tied off, still short of the landing, and the edge is still unguarded.',
-             lesson: 'Holding a ladder helps, but it does not remove the hazard. You still need the proper fix and a stop-work call.' },
-        C: { points: 0, tone: 'bad', label: 'Familiarity is a hazard',
-             text: 'Jordan climbs with both hands full, the ladder shifts on the loose bricks, and Jordan slips close to the open edge.',
-             lesson: 'Experience does not remove a hazard. Getting used to a risk is how people stop seeing it.' } } }
-  ];
-
-  const QUIZ = [
-    { q: 'How far should a ladder extend above the landing it leads to?',
-      opts: [['About 1 m (3 ft) above it', true], ['Flush with the landing', false], ['It does not matter if it is tied off', false], ['About 10 cm (4 in)', false]],
-      why: 'About 1 m (3 ft) gives you something to hold when stepping on and off.' },
-    { q: 'You see a coworker standing under a suspended load. What is your first move?',
-      opts: [['Signal the crane operator to stop and clear the area', true], ['Finish your task first', false], ['Wait for the supervisor to notice', false], ['Take a photo for the incident report', false]],
-      why: 'Anyone can call a stop. Halt the lift, then clear the drop zone.' },
-    { q: 'A damaged cable with exposed wires is lying in a puddle. What do you do?',
-      opts: [['Do not touch it. Isolate power, tag it out and report it', true], ['Move it with a dry stick', false], ['Step over it carefully', false], ['Cover it with a board', false]],
-      why: 'Water plus live wires means shock or fire. Make it safe at the source, and tell someone.' }
+  /* ================= CONTENT =================*/
+  /* Each scenario is worth up to 1000: 7 hazards x 100, plus 300 from its decisions. */
+  const SCENARIOS = [
+    {
+      id: 'construction', name: 'Construction site', where: 'on the construction site', svg: 'scene-construction',
+      hazards: [
+        { id: 'hat', short: 'No hard hat', cx: 170, cy: 343,
+          title: 'Worker without a hard hat',
+          why: 'Tools, bolts and debris can fall from above at any time on an active site. A head injury from a falling object can be fatal.',
+          fix: 'Hard hat on every time you pass the gate. Stop the work and fit one before anyone carries on.' },
+        { id: 'rail', short: 'Missing guardrail', cx: 560, cy: 200,
+          title: 'Missing guardrail on an upper floor',
+          why: 'An open edge is a fall waiting to happen. Falls from height are a leading cause of serious construction injuries.',
+          fix: 'Fit top rail, mid rail and toe board before anyone works near the edge, or use fall arrest. Barricade it until then.' },
+        { id: 'ladder', short: 'Unsecured ladder', cx: 450, cy: 372,
+          title: 'Unsecured ladder',
+          why: 'It is not tied off, it sits on loose bricks and it stops short of the landing. It can slip or tip with someone on it.',
+          fix: 'Firm, level footing. Tie it off at the top, extend it about 1 m (3 ft) above the landing, and keep a safe angle.' },
+        { id: 'cable', short: 'Damaged cable in water', cx: 345, cy: 472,
+          title: 'Damaged cable in a puddle',
+          why: 'Exposed wires and water together mean electric shock, burns or fire.',
+          fix: 'Do not touch it. Isolate the power, tag it out and report it. Replace damaged cords and use GFCI protection.' },
+        { id: 'trip', short: 'Debris across walkway', cx: 610, cy: 490,
+          title: 'Debris and hose across the walkway',
+          why: 'Boards, bricks and hoses in a walking route cause trips and falls, often while someone is carrying a load.',
+          fix: 'Keep walkways clear. Stack lumber, coil hoses and clean up as you go.' },
+        { id: 'trench', short: 'Open trench', cx: 850, cy: 497,
+          title: 'Open trench with no barricade',
+          why: 'Anyone can walk or fall into an unprotected excavation, and unsupported walls can collapse.',
+          fix: 'Barricade and sign the edge, shore or slope the walls, keep spoil back from the edge and provide a safe way in and out.' },
+        { id: 'load', short: 'Worker under a load', cx: 330, cy: 244,
+          title: 'Worker under a suspended load',
+          why: 'If a sling slips or the load swings, whoever is underneath takes the full weight. Nobody belongs in the drop zone.',
+          fix: 'Keep the area under loads clear and barricaded, use a signal person, and keep everyone outside the swing path.' }
+      ],
+      decisions: [
+        { anim: 'load-group', animClass: 'swing', danger: 'Something just went wrong',
+          scenario: 'While you finish your walk-through, the crane operator starts to swing the pipe bundle across the site. Your coworker <strong>Sam</strong> is still standing underneath it, looking at his phone. You have about three seconds. <strong>What do you do?</strong>',
+          prompts: {
+            A: 'Shout "STOP!", signal the crane operator to halt and pull Sam out from under the load.',
+            B: 'Keep inspecting. The operator and rigger should have it under control.',
+            C: 'Run under the load and push Sam out of the way yourself.' },
+          options: {
+            A: { points: 150, tone: 'good', label: 'Excellent call',
+                 text: 'You shout "STOP!", give the stop signal to the crane operator and pull Sam out of the drop zone. The load halts and swings clear.',
+                 lesson: 'Everyone on site has stop-work authority. Stopping the hazard first and clearing the area is exactly what you want to practise.' },
+            B: { points: 0, tone: 'bad', label: 'Dangerous assumption',
+                 text: 'You keep inspecting, assuming the operator and rigger have it covered. The load swings low and clips Sam.',
+                 lesson: '"Someone else has it" is how incidents happen. If you see a hazard, you act, because nobody else may have noticed.' },
+            C: { points: 50, tone: 'ok', label: 'Brave, but risky',
+                 text: 'You sprint under the load and shove Sam clear. He is safe, but you were in the drop zone too, and the load was still moving.',
+                 lesson: 'The instinct is good, but a second person under the load doubles the risk. Stop the crane first, then clear people.' } } },
+        { anim: 'ladder-group', animClass: 'wobble', danger: 'Another situation',
+          scenario: 'Your coworker <strong>Jordan</strong> picks up a heavy box of tiles and heads for the ladder you flagged, aiming for the top floor where the guardrail is missing. Jordan is one rung from starting to climb. <strong>What do you do?</strong>',
+          prompts: {
+            A: 'Stop Jordan, tell the supervisor, and barricade the ladder until it is secured and the edge is guarded.',
+            B: 'Hold the bottom of the ladder while Jordan climbs.',
+            C: 'Say nothing. Jordan has done this plenty of times.' },
+          options: {
+            A: { points: 150, tone: 'good', label: 'Excellent call',
+                 text: 'Jordan holds off, the supervisor tags the ladder out and a crew fits the guardrail. Nobody climbs until the fix is in.',
+                 lesson: 'Flagging a hazard only helps if the work stops until it is fixed. Report, stop and secure beats a workaround.' },
+            B: { points: 50, tone: 'ok', label: 'Helpful, but not enough',
+                 text: 'You steady the base and Jordan makes it up. But the ladder is still not tied off, still short of the landing, and the edge is still unguarded.',
+                 lesson: 'Holding a ladder helps, but it does not remove the hazard. You still need the proper fix and a stop-work call.' },
+            C: { points: 0, tone: 'bad', label: 'Familiarity is a hazard',
+                 text: 'Jordan climbs with both hands full, the ladder shifts on the loose bricks, and Jordan slips close to the open edge.',
+                 lesson: 'Experience does not remove a hazard. Getting used to a risk is how people stop seeing it.' } } }
+      ]
+    },
+    {
+      id: 'warehouse', name: 'Warehouse', where: 'in the warehouse', svg: 'scene-warehouse',
+      hazards: [
+        { id: 'forklift', short: 'Pedestrian behind forklift', cx: 640, cy: 330,
+          title: 'Pedestrian in a reversing forklift\'s path',
+          why: 'Forklift drivers have large blind spots, especially when reversing. Someone wearing earbuds may not hear the warning beeper.',
+          fix: 'Keep pedestrians in marked walkways, make eye contact with drivers, and no earbuds on the warehouse floor.' },
+        { id: 'rack', short: 'Overloaded racking', cx: 235, cy: 125,
+          title: 'Overloaded racking',
+          why: 'The top beam is bending and boxes hang over the edge. Overloaded racking can collapse or drop stock on people below.',
+          fix: 'Follow the posted load limits, keep loads inside the shelf, and report bent beams or uprights so the bay can be unloaded and inspected.' },
+        { id: 'climb', short: 'Standing on boxes', cx: 106, cy: 262,
+          title: 'Worker standing on stacked boxes',
+          why: 'Boxes are not built to stand on. They can crush or slide, and a fall from this height can cause serious injury.',
+          fix: 'Use a proper step ladder or order picker. Never climb the racking or the stock.' },
+        { id: 'exit', short: 'Blocked fire exit', cx: 866, cy: 330,
+          title: 'Blocked fire exit',
+          why: 'In a fire, every second counts. Boxes in front of the exit can trap people inside.',
+          fix: 'Keep exits and the routes to them clear at all times. Move the boxes now.' },
+        { id: 'spill', short: 'Oil spill', cx: 380, cy: 486,
+          title: 'Unmarked oil spill',
+          why: 'A slick floor causes slips and falls, and can make a forklift skid.',
+          fix: 'Put out a warning sign straight away, then clean it up with the spill kit and find the leak.' },
+        { id: 'lift', short: 'Unsafe lifting', cx: 735, cy: 480,
+          title: 'Lifting with a bent back',
+          why: 'Lifting a heavy box with a bent back and straight legs puts the strain on the spine. It is a common way to injure your back.',
+          fix: 'Bend the knees, keep the back straight and the load close. Use a trolley or a second person for heavy items.' },
+        { id: 'pallet', short: 'Damaged pallet', cx: 225, cy: 470,
+          title: 'Damaged pallet with a leaning stack',
+          why: 'Broken boards can give way, and the leaning stack can topple onto someone walking past.',
+          fix: 'Take damaged pallets out of use, restack loads squarely and wrap them if needed.' }
+      ],
+      decisions: [
+        { anim: 'forklift-group', animClass: 'reversing', danger: 'Something just went wrong',
+          scenario: 'The forklift starts reversing down the aisle. Your coworker <strong>Priya</strong> is walking right behind it, wearing earbuds and looking at her phone. The reversing beeper is going, but she has not noticed. <strong>What do you do?</strong>',
+          prompts: {
+            A: 'Wave both arms and shout to the driver to stop, then call Priya out of the aisle.',
+            B: 'Run behind the forklift and pull Priya out of the way.',
+            C: 'Do nothing. The reversing beeper is warning enough.' },
+          options: {
+            A: { points: 300, tone: 'good', label: 'Excellent call',
+                 text: 'The driver sees you and brakes. Priya pulls out an earbud, sees the forklift and steps into the marked walkway.',
+                 lesson: 'Get the driver\'s attention and stop the vehicle first, then get people out of the aisle.' },
+            B: { points: 100, tone: 'ok', label: 'Brave, but risky',
+                 text: 'You reach Priya in time, but for a few seconds you were both in the blind spot of a moving forklift.',
+                 lesson: 'Never walk behind a moving forklift. Stop the vehicle first, then deal with people.' },
+            C: { points: 0, tone: 'bad', label: 'Alarms are not enough',
+                 text: 'Priya cannot hear the beeper over her music. The forklift clips her trolley and knocks her off balance.',
+                 lesson: 'An alarm only works if people can hear it. If you see the danger, you act.' } } }
+      ]
+    }
   ];
 
   const TRAD = [
@@ -138,11 +181,12 @@
 
   /* ================= STATE ================= */
   const state = {
+    plan: [0, 1], si: 0, results: [],
     found: new Set(), hints: 0, misses: 0, choices: [], decIndex: 0,
-    seconds: 0, locked: false, timer: null, tradIndex: 0, hintTimer: null,
-    pre: null, post: null, quizMode: 'pre', quizOrder: [], answers: [], revealed: false
+    seconds: 0, locked: false, timer: null, hintTimer: null, tradIndex: 0
   };
-  const scene = $('#scene');
+  const scn = () => SCENARIOS[state.plan[state.si]];
+  const svg = () => document.getElementById(scn().svg);
 
   /* ================= HELPERS ================= */
   function show(id) {
@@ -150,11 +194,10 @@
     window.scrollTo(0, 0);
   }
   const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  const hazard = id => HAZARDS.find(h => h.id === id);
-  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const hazard = id => scn().hazards.find(h => h.id === id);
 
   function currentScore() {
-    const decisions = state.choices.reduce((sum, k, i) => sum + DECISIONS[i].options[k].points, 0);
+    const decisions = state.choices.reduce((sum, k, i) => sum + scn().decisions[i].options[k].points, 0);
     return Math.max(0, state.found.size * 100 + decisions - state.hints * 25 - state.misses * 5);
   }
 
@@ -169,114 +212,36 @@
     $('#trad-next').textContent = state.tradIndex === TRAD.length - 1 ? 'Next slide (44 more...)' : 'Next slide';
   }
 
-  /* ================= QUIZ (before / after) ================= */
-  function renderQuiz(mode) {
-    state.quizMode = mode;
-    state.revealed = false;
-    state.answers = QUIZ.map(() => null);
-    state.quizOrder = QUIZ.map(q => shuffle(q.opts.map((_, i) => i)));
-    const pre = mode === 'pre';
-    $('#quiz-tag').textContent = pre ? 'Quick knowledge check' : 'Knowledge check, round two';
-    $('#quiz-title').textContent = pre ? 'Before you start' : 'Same 3 questions';
-    $('#quiz-sub').textContent = pre
-      ? 'Three questions, no pressure. We will ask them again after the simulation.'
-      : 'Let us see what stuck after the hands-on training.';
-    $('#quiz-skip').hidden = false;
-    $('#quiz-next').textContent = pre ? 'Start the simulation →' : 'Check my answers';
-    $('#quiz-next').disabled = true;
-    $('#quiz-score').hidden = true;
-
-    const host = $('#quiz-qs');
-    host.innerHTML = '';
-    QUIZ.forEach((item, qi) => {
-      const card = document.createElement('div');
-      card.className = 'card qcard';
-      card.innerHTML = `<h3><span class="qn">${qi + 1}</span>${item.q}</h3><div class="qopts"></div><p class="qwhy" hidden>${item.why}</p>`;
-      const opts = $('.qopts', card);
-      state.quizOrder[qi].forEach(oi => {
-        const b = document.createElement('button');
-        b.className = 'qopt';
-        b.textContent = item.opts[oi][0];
-        b.dataset.q = qi; b.dataset.o = oi;
-        b.addEventListener('click', () => pickAnswer(qi, oi));
-        opts.appendChild(b);
-      });
-      host.appendChild(card);
-    });
-    show('quiz');
+  /* ================= RUN / SCENARIO FLOW ================= */
+  function startRun(plan) {
+    state.plan = plan;
+    state.si = 0;
+    state.results = [];
+    startScenario();
   }
 
-  function pickAnswer(qi, oi) {
-    if (state.revealed) return;
-    state.answers[qi] = oi;
-    $$(`.qopt[data-q="${qi}"]`).forEach(b => b.classList.toggle('sel', Number(b.dataset.o) === oi));
-    $('#quiz-next').disabled = state.answers.some(a => a === null);
-    play('select');
-  }
-
-  const quizScore = () => state.answers.reduce((n, a, qi) => n + (a !== null && QUIZ[qi].opts[a][1] ? 1 : 0), 0);
-
-  function onQuizNext() {
-    if (state.quizMode === 'pre') {
-      state.pre = quizScore();
-      startSim();
-      return;
-    }
-    if (!state.revealed) {
-      state.revealed = true;
-      state.post = quizScore();
-      QUIZ.forEach((item, qi) => {
-        $$(`.qopt[data-q="${qi}"]`).forEach(b => {
-          const ok = item.opts[Number(b.dataset.o)][1];
-          b.disabled = true;
-          if (ok) b.classList.add('right');
-          else if (Number(b.dataset.o) === state.answers[qi]) b.classList.add('wrong');
-        });
-        $$('.qwhy')[qi].hidden = false;
-      });
-      const score = $('#quiz-score');
-      score.hidden = false;
-      score.textContent = `You got ${state.post} of ${QUIZ.length}.`;
-      $('#quiz-skip').hidden = true;
-      $('#quiz-next').textContent = 'See my results →';
-      play(state.post === QUIZ.length ? 'good' : 'ok');
-      return;
-    }
-    showResults();
-  }
-
-  function onQuizSkip() {
-    if (state.quizMode === 'pre') { state.pre = null; startSim(); }
-    else { state.post = null; showResults(); }
-  }
-
-  /* ================= SIMULATION ================= */
-  function resetSim() {
+  function resetScenario() {
     clearInterval(state.timer);
     clearTimeout(state.hintTimer);
     Object.assign(state, { found: new Set(), hints: 0, misses: 0, choices: [], decIndex: 0, seconds: 0, locked: false });
-    $('#markers').innerHTML = '';
-    $('#ripples').innerHTML = '';
+    const s = scn();
+    $$('.scene').forEach(el => el.classList.toggle('off', el.id !== s.svg));
+    $$('.markers, .ripples').forEach(g => { g.innerHTML = ''; });
     $$('.hz').forEach(g => g.classList.remove('hint'));
-    $('#load-group').classList.remove('swing');
-    $('#ladder-group').classList.remove('wobble');
+    SCENARIOS.forEach(sc => sc.decisions.forEach(d => $('#' + d.anim).classList.remove(d.animClass)));
     $('#decision').classList.remove('open');
     $('#decision').setAttribute('aria-hidden', 'true');
     $('#timer').textContent = '0:00';
-    $('#found-total').textContent = HAZARDS.length;
-    $('#checklist').innerHTML = HAZARDS.map(h => `<li data-id="${h.id}">? ? ?</li>`).join('');
-    setFeedback('<h3 class="neon">Start scanning</h3><p>Click anything in the scene that could hurt someone. You will see why it matters and how to fix it.</p>');
+    $('#found-total').textContent = s.hazards.length;
+    $('#shift-label').textContent = state.plan.length > 1
+      ? `Shift ${state.si + 1} of ${state.plan.length} · ${s.name}` : s.name;
+    $('#checklist').innerHTML = s.hazards.map(h => `<li data-id="${h.id}">? ? ?</li>`).join('');
+    setFeedback(`<h3 class="neon">Start scanning</h3><p>You are ${s.where}. Click anything that could hurt someone. You will see why it matters and how to fix it.</p>`);
     updateUI();
   }
 
-  function startFlow() {
-    resetSim();
-    state.pre = null; state.post = null;
-    renderQuiz('pre');
-  }
-
-  function startSim() {
-    resetSim();
+  function startScenario() {
+    resetScenario();
     show('sim');
     state.timer = setInterval(() => {
       state.seconds++;
@@ -284,6 +249,41 @@
     }, 1000);
   }
 
+  function finishScenario() {
+    $('#decision').classList.remove('open');
+    $('#decision').setAttribute('aria-hidden', 'true');
+    const s = scn();
+    state.results.push({
+      name: s.name,
+      score: currentScore(),
+      found: state.found.size,
+      total: s.hazards.length,
+      best: state.choices.filter((k, i) => s.decisions[i].options[k].tone === 'good').length,
+      decisions: s.decisions.length,
+      hints: state.hints,
+      seconds: state.seconds,
+      missed: s.hazards.filter(h => !state.found.has(h.id))
+    });
+    if (state.si < state.plan.length - 1) showShiftDone();
+    else showResults();
+  }
+
+  function showShiftDone() {
+    const r = state.results[state.results.length - 1];
+    const next = SCENARIOS[state.plan[state.si + 1]];
+    $('#sd-eyebrow').textContent = `Shift ${state.si + 1} complete`;
+    $('#sd-title').textContent = `${r.name} done`;
+    $('#sd-score').textContent = r.score;
+    $('#sd-found').textContent = `${r.found}/${r.total}`;
+    $('#sd-best').textContent = `${r.best}/${r.decisions}`;
+    $('#sd-hints').textContent = r.hints;
+    $('#sd-next-line').textContent = `Next placement: the ${next.name.toLowerCase()}.`;
+    $('#sd-next').textContent = `Start Shift ${state.si + 2}: ${next.name} →`;
+    show('shiftdone');
+    play('good');
+  }
+
+  /* ================= SIMULATION ================= */
   function setFeedback(html) {
     const fb = $('#feedback');
     fb.innerHTML = html;
@@ -293,7 +293,8 @@
   }
 
   function updateUI() {
-    const all = state.found.size === HAZARDS.length;
+    const total = scn().hazards.length;
+    const all = state.found.size === total;
     $('#found-count').textContent = state.found.size;
     $('#score').textContent = currentScore();
     $('#btn-hint').disabled = all;
@@ -306,10 +307,10 @@
       : 'Call out anything that looks dangerous, then click it.';
   }
 
-  function toSvg(e) {
-    const p = scene.createSVGPoint();
+  function toSvg(e, el) {
+    const p = el.createSVGPoint();
     p.x = e.clientX; p.y = e.clientY;
-    return p.matrixTransform(scene.getScreenCTM().inverse());
+    return p.matrixTransform(el.getScreenCTM().inverse());
   }
 
   function showHazardFeedback(h, repeat) {
@@ -325,19 +326,19 @@
     g.innerHTML = `<circle class="ring" cx="${h.cx}" cy="${h.cy}" r="30"/>
       <circle class="badge" cx="${h.cx + 24}" cy="${h.cy - 24}" r="13"/>
       <text x="${h.cx + 24}" y="${h.cy - 23}">${n}</text>`;
-    $('#markers').appendChild(g);
+    $('.markers', svg()).appendChild(g);
   }
 
   function addRipple(pt) {
     const c = document.createElementNS(NS, 'circle');
     c.setAttribute('class', 'ripple');
     c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); c.setAttribute('r', 10);
-    $('#ripples').appendChild(c);
+    $('.ripples', svg()).appendChild(c);
     setTimeout(() => c.remove(), 750);
   }
 
   function onSceneClick(e) {
-    if (state.locked) return;
+    if (state.locked || e.currentTarget.id !== scn().svg) return;
     const g = e.target.closest('.hz');
     if (g) {
       const h = hazard(g.dataset.id);
@@ -352,8 +353,8 @@
       play('found');
     } else {
       state.misses++;
-      addRipple(toSvg(e));
-      const left = HAZARDS.length - state.found.size;
+      addRipple(toSvg(e, e.currentTarget));
+      const left = scn().hazards.length - state.found.size;
       setFeedback(`<h3 class="neon">Nothing dangerous there</h3><p>That area looks fine. Keep scanning: <b>${left}</b> hazard${left === 1 ? '' : 's'} still hiding.</p>`);
       play('miss');
     }
@@ -361,11 +362,11 @@
   }
 
   function giveHint() {
-    const next = HAZARDS.find(h => !state.found.has(h.id));
+    const next = scn().hazards.find(h => !state.found.has(h.id));
     if (!next) return;
     state.hints++;
     $$('.hz').forEach(g => g.classList.remove('hint'));
-    $(`.hz[data-id="${next.id}"]`).classList.add('hint');
+    $(`.hz[data-id="${next.id}"]`, svg()).classList.add('hint');
     clearTimeout(state.hintTimer);
     state.hintTimer = setTimeout(() => $$('.hz').forEach(g => g.classList.remove('hint')), 4000);
     play('hint');
@@ -374,15 +375,15 @@
 
   /* ================= DECISIONS ================= */
   function openDecision(i) {
+    const list = scn().decisions;
+    const d = list[i];
     state.decIndex = i;
-    const d = DECISIONS[i];
     if (i === 0) { clearInterval(state.timer); clearTimeout(state.hintTimer); $$('.hz').forEach(g => g.classList.remove('hint')); }
     state.locked = true;
-    $('#load-group').classList.remove('swing');
-    $('#ladder-group').classList.remove('wobble');
+    list.forEach(x => $('#' + x.anim).classList.remove(x.animClass));
     $('#' + d.anim).classList.add(d.animClass);
     $('#dec-danger').innerHTML = `&#9888; ${d.danger}`;
-    $('#dec-title').textContent = `${d.title} (${i + 1} of ${DECISIONS.length})`;
+    $('#dec-title').textContent = list.length > 1 ? `Decision time (${i + 1} of ${list.length})` : 'Decision time';
     $('#dec-scenario').innerHTML = d.scenario;
     $('#choices').innerHTML = Object.keys(d.prompts)
       .map(k => `<button class="choice" data-k="${k}"><b>${k}.</b>${d.prompts[k]}</button>`).join('');
@@ -398,57 +399,50 @@
 
   function pickChoice(k) {
     if (state.choices.length > state.decIndex) return;
-    const d = DECISIONS[state.decIndex];
+    const list = scn().decisions;
+    const d = list[state.decIndex];
     state.choices.push(k);
     const o = d.options[k];
     $$('.choice').forEach(b => { b.disabled = true; b.classList.toggle('picked', b.dataset.k === k); });
     $('#outcome').className = 'outcome show';
     $('#outcome').innerHTML = `<strong class="${o.tone}">${o.label} (+${o.points})</strong><br>${o.text}<br><br><em>${o.lesson}</em>`;
     $('#' + d.anim).classList.remove(d.animClass);
-    const last = state.decIndex === DECISIONS.length - 1;
-    $('#btn-results').textContent = last ? 'Knowledge check →' : 'Next situation →';
+    const lastDecision = state.decIndex === list.length - 1;
+    const lastShift = state.si === state.plan.length - 1;
+    $('#btn-results').textContent = !lastDecision ? 'Next situation →'
+      : lastShift ? 'See my results →' : 'Finish this shift →';
     $('#btn-results').hidden = false;
     play(o.tone);
     updateUI();
   }
 
   function afterDecision() {
-    if (state.decIndex < DECISIONS.length - 1) { openDecision(state.decIndex + 1); return; }
-    $('#decision').classList.remove('open');
-    $('#decision').setAttribute('aria-hidden', 'true');
-    renderQuiz('post');
+    if (state.decIndex < scn().decisions.length - 1) openDecision(state.decIndex + 1);
+    else finishScenario();
   }
 
   /* ================= RESULTS ================= */
   function showResults() {
     $('#decision').classList.remove('open');
-    const total = currentScore();
-    const rating = total >= 900 ? 'Site Safety Champion' : total >= 600 ? 'Safety Ready' : 'Needs More Practice';
-    $('#rating').textContent = rating;
-    $('#r-found').textContent = `${state.found.size}/${HAZARDS.length}`;
-    $('#r-decision').textContent = `${state.choices.filter(c => c === 'A').length}/${DECISIONS.length}`;
-    $('#r-hints').textContent = state.hints;
-    $('#r-time').textContent = fmtTime(state.seconds);
+    const rs = state.results;
+    const sum = key => rs.reduce((n, r) => n + r[key], 0);
+    const total = sum('score');
+    const max = rs.length * 1000;
+    const pct = max ? total / max : 0;
+    $('#rating').textContent = pct >= 0.9 ? 'Site Safety Champion' : pct >= 0.6 ? 'Safety Ready' : 'Needs More Practice';
+    $('#final-max').textContent = `/ ${max}`;
+    $('#r-found').textContent = `${sum('found')}/${sum('total')}`;
+    $('#r-decision').textContent = `${sum('best')}/${sum('decisions')}`;
+    $('#r-hints').textContent = sum('hints');
+    $('#r-time').textContent = fmtTime(sum('seconds'));
 
-    const missed = HAZARDS.filter(h => !state.found.has(h.id));
+    $('#shift-scores').innerHTML = rs.length > 1 ? rs.map((r, i) =>
+      `<div class="card shiftcard"><h3>Shift ${i + 1}: ${r.name}</h3><b>${r.score}</b> / 1000
+       <p>${r.found}/${r.total} hazards &middot; ${r.best}/${r.decisions} best calls</p></div>`).join('') : '';
+
+    const missed = rs.flatMap(r => r.missed.map(h => ({ site: r.name, h })));
     $('#missed').hidden = missed.length === 0;
-    $('#missed-list').innerHTML = missed.map(h => `<li><b>${h.title}.</b> ${h.fix}</li>`).join('');
-
-    const qc = $('#quizcompare');
-    if (state.post === null) {
-      qc.hidden = true;
-    } else {
-      qc.hidden = false;
-      const hasPre = state.pre !== null;
-      $('#qc-pre').textContent = hasPre ? `${state.pre}/${QUIZ.length}` : '-';
-      $('#qc-post').textContent = `${state.post}/${QUIZ.length}`;
-      let msg;
-      if (!hasPre) msg = 'You skipped the first check, so there is nothing to compare yet.';
-      else if (state.post > state.pre) msg = `${state.post - state.pre} more correct after the hands-on training.`;
-      else if (state.post === state.pre) msg = 'Same score both times. Try a different path next round.';
-      else msg = 'Fewer correct this time. That is what repeat practice is for.';
-      $('#qc-msg').textContent = msg + ' This is one quick run, not a study.';
-    }
+    $('#missed-list').innerHTML = missed.map(m => `<li><b>${rs.length > 1 ? m.site + ': ' : ''}${m.h.title}.</b> ${m.h.fix}</li>`).join('');
 
     show('results');
     play('win');
@@ -463,24 +457,26 @@
   }
 
   /* ================= WIRING ================= */
-  scene.addEventListener('click', onSceneClick);
+  $$('.scene').forEach(el => el.addEventListener('click', onSceneClick));
   $('#btn-hint').addEventListener('click', giveHint);
   $('#btn-continue').addEventListener('click', () => openDecision(0));
   $('#choices').addEventListener('click', e => { const b = e.target.closest('.choice'); if (b) pickChoice(b.dataset.k); });
   $('#btn-results').addEventListener('click', afterDecision);
-  $('#btn-start').addEventListener('click', startFlow);
-  $('#btn-again').addEventListener('click', startFlow);
-  $('#btn-restart').addEventListener('click', startFlow);
+  $('#btn-start').addEventListener('click', () => startRun([0, 1]));
+  $('#btn-only-construction').addEventListener('click', () => startRun([0]));
+  $('#btn-only-warehouse').addEventListener('click', () => startRun([1]));
+  $('#btn-again').addEventListener('click', () => startRun(state.plan));
+  $('#btn-restart').addEventListener('click', () => startRun(state.plan));
+  $('#sd-next').addEventListener('click', () => { state.si++; startScenario(); });
+  $('#sd-skip').addEventListener('click', showResults);
   $('#btn-home').addEventListener('click', () => { clearInterval(state.timer); show('intro'); });
   $('#btn-vr').addEventListener('click', () => show('vr'));
   $('#vr-back').addEventListener('click', () => show('results'));
   $('#btn-trad').addEventListener('click', () => { state.tradIndex = 0; renderTrad(); show('trad'); });
   $('#trad-next').addEventListener('click', () => {
-    if (state.tradIndex < TRAD.length - 1) { state.tradIndex++; renderTrad(); } else { startFlow(); }
+    if (state.tradIndex < TRAD.length - 1) { state.tradIndex++; renderTrad(); } else { startRun([0, 1]); }
   });
-  $('#trad-skip').addEventListener('click', startFlow);
-  $('#quiz-next').addEventListener('click', onQuizNext);
-  $('#quiz-skip').addEventListener('click', onQuizSkip);
+  $('#trad-skip').addEventListener('click', () => startRun([0, 1]));
   $('#presenter').addEventListener('change', e => document.body.classList.toggle('presenter', e.target.checked));
   $('#btn-mute').addEventListener('click', () => {
     audio.muted = !audio.muted;
@@ -489,5 +485,5 @@
     if (!audio.muted) play('select');
   });
 
-  resetSim();
+  resetScenario();
 })();
