@@ -130,6 +130,26 @@
     }
   ];
 
+  /* How each demo hazard would become a VR interaction (flip cards on the VR page). */
+  const VR_CARDS = [
+    { site: 'Construction', name: 'No hard hat', today: 'Click the worker who is not wearing one.',
+      vr: 'Pick a hard hat off the rack and put it on your own head. The site gate will not open until you do.' },
+    { site: 'Construction', name: 'Missing guardrail', today: 'Click the open edge.',
+      vr: 'Walk up to the edge and look down. Clip your harness to an anchor point before the game lets you closer.' },
+    { site: 'Construction', name: 'Unsecured ladder', today: 'Click the ladder.',
+      vr: 'Grab the ladder and feel it wobble. Move the base to firm ground and tie it off at the top.' },
+    { site: 'Construction', name: 'Suspended load', today: 'Pick option A, B or C.',
+      vr: 'The load swings overhead at full scale. Raise your arm to give the crane operator the stop signal.' },
+    { site: 'Warehouse', name: 'Reversing forklift', today: 'Pick option A, B or C.',
+      vr: 'Hear the beeper coming from behind you. Step into the marked walkway and wave the driver down.' },
+    { site: 'Warehouse', name: 'Blocked fire exit', today: 'Click the boxes by the door.',
+      vr: 'The fire alarm sounds and you have to get out. The boxes block the door until you clear them.' },
+    { site: 'Warehouse', name: 'Unsafe lifting', today: 'Click the worker bending over.',
+      vr: 'The headset tracks your posture as you lift. Bend your back instead of your knees and you get instant feedback.' },
+    { site: 'Warehouse', name: 'Oil spill', today: 'Click the puddle.',
+      vr: 'Grab a wet-floor sign and the spill kit from the shelf, and make the area safe yourself.' }
+  ];
+
   const TRAD = [
     { title: 'Section 1: Introduction and Scope',
       body: '<p>This orientation applies to all personnel, subcontractors and visitors entering the premises as defined in Appendix A(i). The employer shall ensure, so far as is reasonably practicable, that all persons are made aware of the obligations set out in the relevant regulations.</p><ul><li>1.1 Purpose of this document</li><li>1.2 Definitions and abbreviations</li><li>1.3 Roles and responsibilities (see Table 1.3.2)</li></ul>' },
@@ -183,7 +203,7 @@
   const state = {
     plan: [0, 1], si: 0, results: [],
     found: new Set(), hints: 0, misses: 0, choices: [], decIndex: 0,
-    seconds: 0, locked: false, timer: null, hintTimer: null, tradIndex: 0
+    seconds: 0, locked: false, timer: null, hintTimer: null, tradIndex: 0, vrReturn: 'results'
   };
   const scn = () => SCENARIOS[state.plan[state.si]];
   const svg = () => document.getElementById(scn().svg);
@@ -456,7 +476,43 @@
     requestAnimationFrame(step);
   }
 
+  /* ================= VR PAGE ================= */
+  function renderVrCards() {
+    $('#flipgrid').innerHTML = VR_CARDS.map(c => `
+      <div class="flip" role="button" tabindex="0" aria-pressed="false" aria-label="${c.name}: show how this works in VR">
+        <span class="flip-inner">
+          <span class="face front"><span class="site">${c.site}</span><h3>${c.name}</h3>
+            <p><b>Today:</b> ${c.today}</p><span class="tap">Tap to see it in VR &#8635;</span></span>
+          <span class="face back"><span class="site">${c.site} &middot; in VR</span><h3>${c.name}</h3>
+            <p>${c.vr}</p><span class="tap">Tap to flip back &#8635;</span></span>
+        </span>
+      </div>`).join('');
+  }
+
+  function openVr(from) {
+    state.vrReturn = from;
+    $('#vr-back').innerHTML = from === 'results' ? '&larr; Back to results' : '&larr; Back to start';
+    $$('.flip').forEach(f => { f.classList.remove('flipped'); f.setAttribute('aria-pressed', 'false'); });
+    show('vr');
+  }
+
   /* ================= WIRING ================= */
+  renderVrCards();
+  const toggleFlip = f => {
+    const on = f.classList.toggle('flipped');
+    f.setAttribute('aria-pressed', String(on));
+    play('select');
+  };
+  $('#flipgrid').addEventListener('click', e => { const f = e.target.closest('.flip'); if (f) toggleFlip(f); });
+  $('#flipgrid').addEventListener('keydown', e => {
+    const f = e.target.closest('.flip');
+    if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleFlip(f); }
+  });
+  $$('.vrnav [data-target]').forEach(b => b.addEventListener('click', () => {
+    const el = document.getElementById(b.dataset.target);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+  $('#btn-vr-intro').addEventListener('click', () => openVr('intro'));
   $$('.scene').forEach(el => el.addEventListener('click', onSceneClick));
   $('#btn-hint').addEventListener('click', giveHint);
   $('#btn-continue').addEventListener('click', () => openDecision(0));
@@ -470,8 +526,8 @@
   $('#sd-next').addEventListener('click', () => { state.si++; startScenario(); });
   $('#sd-skip').addEventListener('click', showResults);
   $('#btn-home').addEventListener('click', () => { clearInterval(state.timer); show('intro'); });
-  $('#btn-vr').addEventListener('click', () => show('vr'));
-  $('#vr-back').addEventListener('click', () => show('results'));
+  $('#btn-vr').addEventListener('click', () => openVr('results'));
+  $('#vr-back').addEventListener('click', () => show(state.vrReturn === 'results' ? 'results' : 'intro'));
   $('#btn-trad').addEventListener('click', () => { state.tradIndex = 0; renderTrad(); show('trad'); });
   $('#trad-next').addEventListener('click', () => {
     if (state.tradIndex < TRAD.length - 1) { state.tradIndex++; renderTrad(); } else { startRun([0, 1]); }

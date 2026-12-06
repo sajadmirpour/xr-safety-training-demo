@@ -218,12 +218,47 @@ body.presenter .simgrid { grid-template-columns: minmax(0, 1fr) 400px; }
 #forklift-group.reversing { animation: reversing 1s ease-in-out infinite; }
 @keyframes reversing { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(18px); } }
 
+/* deeper VR page */
+.vrnav { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: 1.4rem auto 0; max-width: 900px; position: sticky; top: .5rem; z-index: 5; padding: .5rem; border-radius: 999px; background: rgba(20,10,70,.35); backdrop-filter: blur(6px); }
+.vrnav .chipbtn { font-size: .78em; padding: .35em .9em; }
+.vrlead { max-width: 760px; margin: .6rem auto 0; font-size: .95em; line-height: 1.45; opacity: .95; }
+.vrh3 { color: var(--lime); font-size: 1.2em; margin: 1.6rem 0 .8rem; text-transform: uppercase; letter-spacing: .06em; }
+#vr .vrh2 { scroll-margin-top: 7.5rem; }
+.addgrid, .measuregrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; text-align: left; }
+.measuregrid { grid-template-columns: repeat(3, 1fr); }
+.addgrid h3, .measuregrid h3 { color: var(--lime); margin-bottom: .4rem; }
+.addgrid p, .measuregrid p, .whygrid p + p { font-size: .9em; line-height: 1.45; }
+.whygrid p + p { margin-top: .4rem; }
+.flipgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.flip { display: block; perspective: 900px; background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; color: inherit; text-align: left; min-height: 210px; }
+.flip-inner { display: block; position: relative; width: 100%; height: 100%; min-height: 210px; transition: transform .55s ease; transform-style: preserve-3d; }
+.flip.flipped .flip-inner { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 22px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .4rem; box-shadow: 0 10px 28px rgba(20,8,70,.35); }
+.face.front { background: rgba(20,10,70,.45); border: 2px solid rgba(255,255,255,.35); }
+.face.back { background: var(--card-bg); transform: rotateY(180deg); }
+.face .site, .face .tap { display: block; }
+.face .site { font-size: .7em; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; opacity: .85; }
+.face h3 { color: var(--lime); font-size: 1.05em; }
+.face p { font-size: .86em; line-height: 1.4; }
+.face .tap { margin-top: auto; font-size: .72em; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; opacity: .8; }
+.flip:focus-visible .face { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.timeline { list-style: none; padding: 0; margin: 1rem auto 0; max-width: 760px; text-align: left; display: grid; gap: .7rem; }
+.timeline li { display: flex; gap: 1rem; align-items: flex-start; background: rgba(255,255,255,.12); border-radius: 18px; padding: .9rem 1.1rem; }
+.timeline .n { flex: none; width: 2em; height: 2em; border-radius: 50%; background: var(--lime); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; }
+.timeline h3 { color: var(--lime); margin-bottom: .2rem; }
+.timeline p { font-size: .9em; line-height: 1.4; }
+.linkbtn { background: none; border: 0; color: #fff; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; }
+@media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } }
+
 /* narrow screens */
 @media (max-width: 900px) {
   .simgrid, body.presenter .simgrid { grid-template-columns: 1fr; }
   .breakdown, .breakdown.three { grid-template-columns: repeat(2, 1fr); }
   .whygrid { grid-template-columns: 1fr; }
   .vrtable { grid-template-columns: 1fr; }
+  .measuregrid { grid-template-columns: 1fr 1fr; }
+  .vrnav { position: static; border-radius: 22px; }
+  #vr .vrh2 { scroll-margin-top: 1rem; }
   .vrarrow { display: none; }
   body.presenter { font-size: 1.05rem; }
 }

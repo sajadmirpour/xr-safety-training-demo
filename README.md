@@ -13,7 +13,7 @@ The player is **Alex**, a new hire with a staffing agency, on two placements in 
 3. **Shift complete** screen with that shift's score.
 4. **Shift 2: Warehouse.** Find 7 more hazards (forklift blind spot, overloaded racking, climbing on boxes, blocked fire exit, oil spill, unsafe lifting, damaged pallet). Then one decision: a forklift reversing toward a coworker wearing earbuds.
 5. **Results:** combined score out of 2000, a card per shift, and any missed hazards with their fixes.
-6. **"From this demo to VR":** how each part of the demo maps to a headset version, plus a realistic path and the risks from our poster.
+6. **"From this demo to VR":** reachable from the results screen or the start screen. It has a section menu and covers: today vs VR, flip cards showing how each hazard would work in a headset, what VR adds, a VR session step by step, a realistic path, hardware options, how a pilot would be measured, and risks plus things to get right (privacy, accessibility, keeping content current).
 
 ## Run it
 

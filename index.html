@@ -38,6 +38,7 @@
         <button class="chipbtn" id="btn-only-construction">Construction site</button>
         <button class="chipbtn" id="btn-only-warehouse">Warehouse</button>
       </div>
+      <p class="foot"><button class="linkbtn" id="btn-vr-intro">Preview: how this becomes VR &rarr;</button></p>
       <p class="foot">INFT-3103 &middot; Group 1 &middot; 2D prototype of the XR training concept</p>
     </div>
   </section>
@@ -463,6 +464,18 @@
       <h1 class="neon big small">From this demo to VR</h1>
       <p class="sub">The scenarios, feedback and scoring you just played carry straight over. The experience around them changes.</p>
 
+      <nav class="vrnav" aria-label="Sections on this page">
+        <button class="chipbtn" data-target="vr-compare">Today vs VR</button>
+        <button class="chipbtn" data-target="vr-hazards">Our hazards in VR</button>
+        <button class="chipbtn" data-target="vr-adds">What VR adds</button>
+        <button class="chipbtn" data-target="vr-session">A session</button>
+        <button class="chipbtn" data-target="vr-path">The path</button>
+        <button class="chipbtn" data-target="vr-hardware">Hardware</button>
+        <button class="chipbtn" data-target="vr-measure">Measuring success</button>
+        <button class="chipbtn" data-target="vr-risks">Risks</button>
+      </nav>
+
+      <h2 class="neon vrh2" id="vr-compare">Today vs VR</h2>
       <div class="vrtable">
         <div class="vrhead today">Today: 2D web demo</div>
         <div class="vrhead next">Next: VR headset</div>
@@ -472,7 +485,30 @@
         <div class="vrcell">Score and written feedback</div><div class="vrcell">Also tracks what you looked at, missed and how long you hesitated</div>
       </div>
 
-      <h2 class="neon vrh2">A realistic path</h2>
+      <h2 class="neon vrh2" id="vr-hazards">Our hazards, reimagined in VR</h2>
+      <p class="vrlead">Tap a card to flip it and see how the same hazard would work in a headset.</p>
+      <div class="flipgrid" id="flipgrid"></div>
+
+      <h2 class="neon vrh2" id="vr-adds">What VR adds that a screen cannot</h2>
+      <div class="addgrid">
+        <div class="card"><h3>Presence</h3><p>Height, scale and noise feel real. Standing at an open edge in VR is very different from seeing one in a picture.</p></div>
+        <div class="card"><h3>Muscle memory</h3><p>Trainees practise the physical action, such as tying off a ladder or giving a stop signal, instead of picking an answer.</p></div>
+        <div class="card"><h3>Safe pressure</h3><p>Alarms, moving machinery and time pressure, with no real danger. People can practise staying calm.</p></div>
+        <div class="card"><h3>Repeatable and consistent</h3><p>Every worker gets the same scenario to the same standard, and can repeat it until they are confident.</p></div>
+        <div class="card"><h3>Measurable</h3><p>Every action is logged, so supervisors see exactly what each trainee missed and where to coach.</p></div>
+      </div>
+      <p class="vrlead">The research on our poster found that VR training outperformed traditional training in knowledge acquisition and knowledge retention.</p>
+
+      <h2 class="neon vrh2" id="vr-session">A VR training session, start to finish</h2>
+      <ol class="timeline">
+        <li><span class="n">1</span><div><h3>Fit and comfort check</h3><p>Adjust the headset, choose seated or standing, and set a clear play area.</p></div></li>
+        <li><span class="n">2</span><div><h3>Short tutorial</h3><p>Learn to look, point, grab and move before anything dangerous happens.</p></div></li>
+        <li><span class="n">3</span><div><h3>The scenario</h3><p>A short site walk-through with hazards to find and decisions to make, kept brief to limit discomfort.</p></div></li>
+        <li><span class="n">4</span><div><h3>Instant debrief</h3><p>Still in the headset, replay what you missed and see the safe way to do it.</p></div></li>
+        <li><span class="n">5</span><div><h3>Supervisor review</h3><p>Results go to a dashboard. The supervisor talks them through and follows up on the real site.</p></div></li>
+      </ol>
+
+      <h2 class="neon vrh2" id="vr-path">A realistic path</h2>
       <div class="vrsteps">
         <div class="card vrstep"><span class="n">1</span><h3>Web demo</h3><p>Where we are. Proves the scenarios and the learning flow.</p></div>
         <div class="vrarrow">&rarr;</div>
@@ -481,10 +517,38 @@
         <div class="card vrstep"><span class="n">3</span><h3>Full headset app</h3><p>Hand tracking, physics and team training, built after a successful pilot.</p></div>
       </div>
 
+      <h2 class="neon vrh2" id="vr-hardware">Hardware options</h2>
+      <div class="whygrid">
+        <div class="card"><h3>Standalone headset</h3><p><b>Good:</b> all-in-one, no PC or cables, easy to bring to a site office.</p><p><b>Trade-off:</b> simpler graphics than a PC.</p></div>
+        <div class="card"><h3>PC-tethered headset</h3><p><b>Good:</b> the most realistic graphics and physics.</p><p><b>Trade-off:</b> needs a powerful PC and cables, so it stays in one training room.</p></div>
+        <div class="card"><h3>Phone or browser (WebXR)</h3><p><b>Good:</b> cheapest, works on devices people already have.</p><p><b>Trade-off:</b> least immersive. Best for pilots and refreshers.</p></div>
+      </div>
+      <p class="vrlead"><b>Our pick:</b> standalone headsets for the main training, with the browser version for refreshers and anyone who cannot use a headset.</p>
+
+      <h2 class="neon vrh2" id="vr-measure">How we would measure success in a pilot</h2>
+      <div class="measuregrid">
+        <div class="card"><h3>Hazards spotted</h3><p>How many each trainee finds, and how quickly.</p></div>
+        <div class="card"><h3>Decision quality</h3><p>How often trainees choose the safe action under pressure.</p></div>
+        <div class="card"><h3>Retention</h3><p>The same scenario again a few weeks later. What stuck?</p></div>
+        <div class="card"><h3>Comfort and feedback</h3><p>Motion sickness reports and what trainees thought of it.</p></div>
+        <div class="card"><h3>On-site results</h3><p>Near-miss and incident reports before and after the rollout.</p></div>
+        <div class="card"><h3>Cost per trainee</h3><p>Compared with classroom training once the equipment is paid for.</p></div>
+      </div>
+      <p class="vrlead">This is the "Pilot and evaluate" step of our implementation plan.</p>
+
+      <h2 class="neon vrh2" id="vr-risks">Risks and how we handle them</h2>
       <div class="whygrid vrrisks">
         <div class="card"><h3>Motion sickness</h3><p>Short sessions, seated options and comfort checks, as in our risk plan.</p></div>
         <div class="card"><h3>High upfront cost</h3><p>Start with a small pilot group before expanding across the organization.</p></div>
         <div class="card"><h3>Technical hurdles</h3><p>Clear instructions, support and an alternative training method for anyone who cannot use a headset.</p></div>
+      </div>
+
+      <h3 class="vrh3">Things to get right</h3>
+      <div class="addgrid">
+        <div class="card"><h3>Privacy</h3><p>Headsets can record where people look and how they move. Tell trainees what is collected and use it for coaching, not discipline.</p></div>
+        <div class="card"><h3>Accessibility</h3><p>Not everyone can use a headset. Offer a seated mode and a non-VR alternative.</p></div>
+        <div class="card"><h3>Not a replacement</h3><p>VR prepares people. Supervision and hands-on practice with real equipment are still needed.</p></div>
+        <div class="card"><h3>Keep it current</h3><p>Update scenarios when procedures, equipment or sites change, or the training teaches the wrong thing.</p></div>
       </div>
 
       <div class="btnrow"><button class="btn primary" id="vr-back">&larr; Back to results</button></div>
